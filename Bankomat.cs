@@ -1,31 +1,33 @@
     class BankAccount
     {
-        private decimal balance;
-        public decimal Balance => balance;
+        private decimal balance; // konto saldo
+        public decimal Balance => balance; // read-only property
 
-        public void Deposit(decimal amount) 
+// sätt in pengar
+    public void Deposit(decimal amount)
+    {
+        if (amount > 0) balance += amount;
+        else Console.WriteLine("Beloppet måste vara större än 0.");
+    }
+    
+// ta ut pengar
+    public bool Withdraw(decimal amount) // returns true if successful
+    {
+        if (amount <= 0)
         {
-            if (amount > 0) balance += amount;
-            else Console.WriteLine("Beloppet måste vara större än 0.");
+            Console.WriteLine("Ogiltigt belopp.");
+            return false;
         }
 
-        public bool Withdraw(decimal amount) // returns true if successful
+        if (amount > balance)
         {
-            if (amount <= 0)
-            {
-                Console.WriteLine("Ogiltigt belopp.");
-                return false;
-            }
-
-            if (amount > balance)
-            {
-                Console.WriteLine("Saldo otillräckligt.");
-                return false;
-            }
-
-            balance -= amount;
-            return true;
+            Console.WriteLine("Saldo otillräckligt.");
+            return false;
         }
+
+        balance -= amount;
+        return true;
+    }
     }
 
     class Person
@@ -52,7 +54,8 @@
             Account = new BankAccount();
         }
 
-        public bool Authenticate(string pin) => pin == PinCode;
+// authenticate using pin code
+    public bool Authenticate(string pin) => pin == PinCode;
     }
 
     class Program
@@ -63,22 +66,23 @@
 
             int attempts = 0;
             bool authenticated = false;
+            
+            // Inloggningsloop med max 3 försök
+        while (attempts < 3 && !authenticated)
+        {
+            Console.Write("Ange PIN: ");
+            string inputPin = Console.ReadLine();
 
-            while (attempts < 3 && !authenticated)
+            if (customer.Authenticate(inputPin))
             {
-                Console.Write("Ange PIN: ");
-                string inputPin = Console.ReadLine();
-
-                if (customer.Authenticate(inputPin))
-                {
-                    authenticated = true;
-                }
-                else
-                {
-                    attempts++;
-                    Console.WriteLine("Fel PIN-kod. Försök igen.");
-                }
+                authenticated = true;
             }
+            else
+            {
+                attempts++;
+                Console.WriteLine("Fel PIN-kod. Försök igen.");
+            }
+        }
 
             if (!authenticated)
             {
